@@ -1,0 +1,202 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Somali Hope Foundation</title>
+
+<link rel="manifest" href="/manifest.json">
+<meta name="theme-color" content="#2563eb">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="apple-touch-icon" href="/icon-192.png">
+
+<style>
+html, body {
+  margin: 0;
+  padding: 0;
+  height: 100%;
+  background: #2563eb;
+  overflow: hidden;
+  font-family: 'Segoe UI', sans-serif;
+}
+
+/* ===== SPLASH SCREEN ===== */
+#splash {
+  position: fixed;
+  width: 100%;
+  height: 100%;
+  background: linear-gradient(135deg,#1e3a8a,#2563eb,#3b82f6);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  color: white;
+  z-index: 9999;
+  transition: opacity 0.5s ease, visibility 0.5s;
+}
+
+/* ===== PREMIUM LOGO ===== */
+.logo-wrapper {
+  width: 180px;
+  height: 180px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(255,255,255,0.1);
+  backdrop-filter: blur(12px);
+  box-shadow: 0 0 40px rgba(255,255,255,0.3),
+              inset 0 0 25px rgba(255,255,255,0.2);
+  position: relative;
+  animation: glow 3s ease-in-out infinite;
+}
+
+.logo-wrapper::before {
+  content: "";
+  position: absolute;
+  width: 210px;
+  height: 210px;
+  border-radius: 50%;
+  border: 3px solid rgba(255,255,255,0.3);
+  animation: pulseRing 2.5s ease-out infinite;
+}
+
+#logo {
+  width: 120px;
+  border-radius: 50%;
+  animation: float 3s ease-in-out infinite;
+}
+
+/* Animations */
+@keyframes float {
+  0% { transform: translateY(0px); }
+  50% { transform: translateY(-10px); }
+  100% { transform: translateY(0px); }
+}
+
+@keyframes glow {
+  0% { box-shadow: 0 0 20px rgba(255,255,255,0.2); }
+  50% { box-shadow: 0 0 60px rgba(255,255,255,0.7); }
+  100% { box-shadow: 0 0 20px rgba(255,255,255,0.2); }
+}
+
+@keyframes pulseRing {
+  0% { transform: scale(1); opacity: 0.7; }
+  100% { transform: scale(1.3); opacity: 0; }
+}
+
+/* Welcome Text */
+#welcome {
+  margin-top: 25px;
+  font-size: 24px;
+  font-weight: bold;
+  text-align: center;
+  animation: fadeIn 1.5s ease forwards;
+  opacity: 0;
+}
+
+#tagline {
+  font-size: 14px;
+  margin-top: 8px;
+  opacity: 0.9;
+  animation: fadeIn 2s ease forwards;
+}
+
+@keyframes fadeIn {
+  to { opacity: 1; }
+}
+
+/* IFRAME */
+iframe {
+  border: none;
+  width: 100%;
+  height: 100vh;
+  display: none;
+}
+
+/* Install Button */
+#installBtn {
+  position: fixed;
+  bottom: 20px;
+  right: 20px;
+  background: white;
+  color: #2563eb;
+  padding: 10px 18px;
+  border-radius: 30px;
+  border: none;
+  font-weight: bold;
+  display: none;
+  box-shadow: 0 4px 10px rgba(0,0,0,0.2);
+}
+</style>
+</head>
+<body>
+
+<!-- SPLASH SCREEN -->
+<div id="splash">
+  <div class="logo-wrapper">
+    <img id="logo" src="https://raw.githubusercontent.com/Muha-Technology/Somali-Hope-Asset/main/Logo.png" alt="Somali Hope Foundation Logo">
+  </div>
+
+  <div id="welcome">Welcome to Somali Hope Foundation</div>
+  <div id="tagline">Empowering Education Through Technology</div>
+</div>
+
+<button id="installBtn">Install App</button>
+
+<iframe id="appFrame"
+  src="https://script.google.com/macros/s/AKfycbxmwz7KGSklrVl7HSKza0vL6Fo-FnbtOA50Sd7nsTrfxtPyh1JMNR4mvTvyWG--rWg/exec"
+  allow="camera; microphone; geolocation">
+</iframe>
+
+<script>
+const iframe = document.getElementById("appFrame");
+const splash = document.getElementById("splash");
+const installBtn = document.getElementById("installBtn");
+
+let deferredPrompt;
+
+/* FAST LOAD */
+iframe.onload = function() {
+  setTimeout(() => {
+    splash.style.opacity = "0";
+    splash.style.visibility = "hidden";
+    iframe.style.display = "block";
+  }, 800);
+};
+
+/* Install prompt */
+window.addEventListener('beforeinstallprompt', (e) => {
+  e.preventDefault();
+  deferredPrompt = e;
+  installBtn.style.display = "block";
+});
+
+installBtn.addEventListener('click', async () => {
+  installBtn.style.display = "none";
+  deferredPrompt.prompt();
+  await deferredPrompt.userChoice;
+  deferredPrompt = null;
+});
+
+/* Service Worker */
+if ('serviceWorker' in navigator) {
+  navigator.serviceWorker.register('/sw.js').then(reg => {
+    reg.onupdatefound = () => {
+      const newWorker = reg.installing;
+      newWorker.onstatechange = () => {
+        if (newWorker.state === 'installed' && navigator.serviceWorker.controller) {
+          if (confirm("New version available. Update now?")) {
+            window.location.reload();
+          }
+        }
+      };
+    };
+  });
+}
+</script>
+
+</body>
+</html>
